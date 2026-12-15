@@ -1,0 +1,7 @@
+build/
+*.exe
+*.bin
+*.tmp
+.git
+results/
+docs/

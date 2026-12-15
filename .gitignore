@@ -1,0 +1,15 @@
+# Build output
+build/
+*.exe
+*.o
+*.obj
+
+# Runtime data
+*.bin
+*.tmp
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

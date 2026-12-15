@@ -1,0 +1,13 @@
+services:
+  nearwise:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"   # this machine only; the API has no login
+    volumes:
+      - nearwise-data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets Linux hosts reach Ollama too
+    restart: unless-stopped
+
+volumes:
+  nearwise-data:

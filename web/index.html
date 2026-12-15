@@ -1,0 +1,1413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nearwise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%232563eb' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%232563eb'/%3E%3C/svg%3E">
+<style>
+/* ── Tokens ──────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+  --bg: #f5f6f8; --surface: #ffffff; --surface-2: #f0f2f5; --border: #e2e5ea;
+  --text: #14171c; --text-2: #4b5260; --text-3: #7a8190;
+  --accent: #2563eb; --accent-text: #ffffff; --accent-soft: #e8efff;
+  --good: #15803d; --bad: #c2410c; --bad-soft: #fff1ea;
+  --grid: #e9ecf0;
+  /* categorical: validated all-pairs (with shape as second cue) */
+  --c-space: #2a78d6; --c-music: #b0389a; --c-finance: #14946a; --c-health: #eb6834; --c-other: #8a91a0;
+  --s-heur: #2a78d6; --s-simple: #eb6834;
+  --shadow: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+  --radius: 10px;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f1115; --surface: #16181d; --surface-2: #1d2027; --border: #2a2e37;
+    --text: #eceef2; --text-2: #b4bac6; --text-3: #848b99;
+    --accent: #5b8def; --accent-text: #0b0d12; --accent-soft: #1b2540;
+    --good: #4ade80; --bad: #fb923c; --bad-soft: #2a1a12;
+    --grid: #23262e;
+    --c-space: #3987e5; --c-music: #c35bc9; --c-finance: #199e70; --c-health: #d95926; --c-other: #7d8493;
+    --s-heur: #3987e5; --s-simple: #d95926;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1115; --surface: #16181d; --surface-2: #1d2027; --border: #2a2e37;
+  --text: #eceef2; --text-2: #b4bac6; --text-3: #848b99;
+  --accent: #5b8def; --accent-text: #0b0d12; --accent-soft: #1b2540;
+  --good: #4ade80; --bad: #fb923c; --bad-soft: #2a1a12;
+  --grid: #23262e;
+  --c-space: #3987e5; --c-music: #c35bc9; --c-finance: #199e70; --c-health: #d95926; --c-other: #7d8493;
+  --s-heur: #3987e5; --s-simple: #d95926;
+  --shadow: none;
+}
+
+/* ── Base ────────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
+h2 { font-size: 15px; }
+p { margin: 0; }
+.mono { font-family: var(--mono); font-feature-settings: "tnum"; }
+.muted { color: var(--text-3); }
+.small { font-size: 12px; }
+
+/* ── Top bar ─────────────────────────────────────────────────────────── */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1280px; margin: 0 auto; padding: 0 20px; height: 56px;
+  display: flex; align-items: center; gap: 24px;
+}
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px; }
+.brand svg { width: 22px; height: 22px; color: var(--accent); }
+nav { display: flex; gap: 2px; }
+nav button {
+  border: 0; background: none; color: var(--text-2); font: inherit; font-weight: 500;
+  padding: 7px 12px; border-radius: 7px; cursor: pointer;
+}
+nav button:hover { background: var(--surface-2); color: var(--text); }
+nav button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500;
+  padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-2);
+}
+.pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); }
+.pill.ok .dot { background: var(--good); }
+.pill.bad .dot { background: var(--bad); }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-2); cursor: pointer; display: grid; place-items: center;
+}
+.icon-btn:hover { color: var(--text); background: var(--surface-2); }
+
+/* ── Layout ──────────────────────────────────────────────────────────── */
+main { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; }
+.view { display: none; }
+.view.active { display: block; }
+.view-head { margin-bottom: 18px; }
+.view-head h1 { font-size: 22px; }
+.view-head p { color: var(--text-2); margin-top: 4px; max-width: 760px; }
+.grid-explore { display: grid; grid-template-columns: 380px 1fr; gap: 18px; align-items: start; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 18px; }
+@media (max-width: 960px) {
+  .grid-explore, .grid-2 { grid-template-columns: 1fr; }
+  nav button { padding: 7px 8px; }
+  .brand span { display: none; }
+}
+
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 16px;
+}
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.card-head .hint { font-size: 12px; color: var(--text-3); }
+
+/* ── Controls ────────────────────────────────────────────────────────── */
+label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 500; color: var(--text-2); }
+input[type=text], select, textarea {
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; width: 100%;
+}
+textarea { resize: vertical; min-height: 140px; line-height: 1.5; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > * { flex: 1; }
+.row > .shrink { flex: 0 0 auto; }
+.fields { display: flex; flex-direction: column; gap: 12px; }
+
+.btn {
+  font: inherit; font-weight: 600; border-radius: 8px; padding: 8px 14px; cursor: pointer;
+  border: 1px solid transparent; background: var(--accent); color: var(--accent-text);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+}
+.btn:hover { filter: brightness(1.07); }
+.btn:disabled { opacity: .55; cursor: progress; filter: none; }
+.btn.secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn.secondary:hover { background: var(--surface-2); filter: none; }
+
+.segmented { display: flex; background: var(--surface-2); border-radius: 8px; padding: 3px; gap: 2px; }
+.segmented button {
+  flex: 1; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 500;
+  color: var(--text-2); padding: 6px 8px; border-radius: 6px; cursor: pointer;
+}
+.segmented button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+
+.status { font-size: 13px; color: var(--text-2); min-height: 20px; }
+.status.error { color: var(--bad); }
+.status.ok { color: var(--good); }
+.spinner {
+  width: 13px; height: 13px; border: 2px solid var(--border); border-top-color: var(--accent);
+  border-radius: 50%; display: inline-block; vertical-align: -2px; animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty { color: var(--text-3); font-size: 13px; padding: 6px 0; }
+
+/* ── Explore ─────────────────────────────────────────────────────────── */
+.results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.results li {
+  display: grid; grid-template-columns: 22px 1fr auto 26px; gap: 10px; align-items: center;
+  padding: 8px 4px; border-bottom: 1px solid var(--border);
+}
+.results li:last-child { border-bottom: 0; }
+.results .rank { color: var(--text-3); font-size: 12px; }
+.results .txt { font-size: 13px; }
+.results .dist { font-size: 12px; color: var(--text-2); }
+.del-btn {
+  width: 26px; height: 26px; border: 0; border-radius: 6px; background: none; color: var(--text-3); cursor: pointer;
+}
+.del-btn:hover { background: var(--bad-soft); color: var(--bad); }
+.tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-2); }
+.tag svg { width: 10px; height: 10px; flex: none; }
+
+.latency { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.latency .big { font-size: 22px; font-weight: 600; }
+
+.plot-wrap { position: relative; }
+#plot { width: 100%; height: 520px; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--text-2); margin-top: 10px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend svg { width: 11px; height: 11px; }
+
+.qvec { width: 100%; height: 64px; display: block; margin-top: 12px; }
+
+.bars { display: flex; flex-direction: column; gap: 9px; }
+.bar-row { display: grid; grid-template-columns: 82px 1fr auto; gap: 10px; align-items: center; font-size: 13px; }
+.bar-track { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; transition: width .4s; }
+.bar-row .v { text-align: right; color: var(--text-2); font-size: 12px; }
+
+/* ── Documents / Ask ─────────────────────────────────────────────────── */
+.doc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 620px; overflow: auto; }
+.doc-list li {
+  border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 10px;
+}
+.doc-list .title { font-weight: 600; font-size: 13px; }
+.doc-list .preview { grid-column: 1 / -1; font-size: 12px; color: var(--text-2); }
+.doc-list .meta { grid-column: 1 / -1; font-size: 11px; color: var(--text-3); }
+.notice {
+  border: 1px solid var(--border); background: var(--surface-2); border-radius: 8px;
+  padding: 10px 12px; font-size: 13px; color: var(--text-2);
+}
+.notice code { font-family: var(--mono); font-size: 12px; }
+
+.ask-wrap { max-width: 820px; }
+.answer { font-size: 15px; line-height: 1.65; white-space: pre-wrap; }
+.cite {
+  font: 600 11px var(--mono); color: var(--accent); background: var(--accent-soft);
+  border: 0; border-radius: 4px; padding: 0 5px; margin: 0 1px; cursor: pointer; vertical-align: 1px;
+}
+.sources { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.sources details { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
+.sources details.flash { outline: 2px solid var(--accent); }
+.sources summary { cursor: pointer; font-size: 13px; font-weight: 500; display: flex; gap: 8px; }
+.sources summary .mono { color: var(--text-3); margin-left: auto; font-size: 12px; }
+.sources .src-text { font-size: 13px; color: var(--text-2); margin-top: 8px; white-space: pre-wrap; }
+
+/* ── Benchmark ───────────────────────────────────────────────────────── */
+.bench-controls { display: grid; grid-template-columns: repeat(3, minmax(120px, 180px)) auto; gap: 12px; align-items: end; }
+@media (max-width: 700px) { .bench-controls { grid-template-columns: 1fr 1fr; } }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 900px) { .tiles { grid-template-columns: 1fr 1fr; } }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+.tile .lbl { font-size: 12px; color: var(--text-2); font-weight: 500; }
+.tile .val { font-size: 24px; font-weight: 600; margin-top: 4px; letter-spacing: -.02em; }
+.tile .sub { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+#recallChart { width: 100%; height: 380px; display: block; }
+table.data { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+table.data th, table.data td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: right; }
+table.data th { color: var(--text-3); font-weight: 500; font-size: 12px; }
+table.data th:first-child, table.data td:first-child { text-align: left; }
+details > summary.toggle { cursor: pointer; font-size: 13px; color: var(--text-2); font-weight: 500; }
+
+#tip {
+  position: fixed; z-index: 50; pointer-events: none; display: none; max-width: 260px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.5;
+  box-shadow: 0 6px 20px rgba(0,0,0,.14);
+}
+#tip b { font-weight: 600; }
+
+/* ── Added components ────────────────────────────────────────────────── */
+kbd {
+  font: 500 11px var(--mono); padding: 1px 5px; border-radius: 4px;
+  border: 1px solid var(--border); border-bottom-width: 2px; background: var(--surface-2); color: var(--text-2);
+}
+.suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.suggest[hidden] { display: none; }
+.chip {
+  font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.field-row { display: flex; justify-content: space-between; gap: 8px; }
+.file-btn { font-weight: 500; }
+textarea.drop { border-color: var(--accent); background: var(--accent-soft); }
+.empty-state { border: 1px dashed var(--border) !important; text-align: center; padding: 28px 16px !important; display: block !important; color: var(--text-3); font-size: 13px; }
+.empty-title { font-weight: 600; color: var(--text-2); margin-bottom: 4px; font-size: 14px; }
+.doc-list details.chunks { grid-column: 1 / -1; font-size: 12px; }
+.doc-list details.chunks summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+.doc-list details.chunks ol { margin: 6px 0 0; padding-left: 18px; color: var(--text-2); display: flex; flex-direction: column; gap: 4px; }
+.answer-card .question { font-weight: 600; font-size: 15px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.timings { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 12px; color: var(--text-3); }
+.timings span + span::before { content: "·"; margin-right: 14px; color: var(--border); }
+#toasts { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--text); color: var(--surface); border-radius: 8px; padding: 10px 14px; font-size: 13px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18); max-width: 360px; animation: toast-in .18s ease-out;
+}
+.toast.error { background: var(--bad); color: #fff; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .toast, .spinner { animation: none; } .bar-fill { transition: none; } }
+@media (max-width: 960px) {
+  /* one column: put the plot right after the results instead of at the very end */
+  .grid-explore > .stack { display: contents; }
+  .ex-query { order: 1; } .ex-results { order: 2; } .ex-plot { order: 3; }
+  .ex-timing { order: 4; } .ex-add { order: 5; } .ex-layers { order: 6; }
+}
+.bar-row .v { white-space: nowrap; }
+@media (max-width: 600px) {
+  .topbar-inner { gap: 6px; padding: 0 10px; }
+  .brand span, .pill span:last-child { display: none; }
+  .pill { padding: 6px; border: 0; }
+  nav button { padding: 6px 7px; font-size: 13px; }
+  .icon-btn { width: 30px; height: 30px; }
+  main { padding: 16px 12px 40px; }
+  #plot { height: 360px; }
+  .view-head h1 { font-size: 19px; }
+  .row { flex-wrap: wrap; }
+}
+
+/* ══ Visual theme: colour, depth and atmosphere ══════════════════════
+   Decorative only: data colours (topics, chart series) are untouched. */
+:root {
+  --grad: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #0891b2 100%);
+  --grad-soft: linear-gradient(135deg, rgba(37,99,235,.10), rgba(124,58,237,.10) 55%, rgba(8,145,178,.10));
+  --glow-1: rgba(37, 99, 235, .16); --glow-2: rgba(124, 58, 237, .13); --glow-3: rgba(8, 145, 178, .12);
+  --dot: rgba(20, 30, 60, .07);
+  --card: rgba(255, 255, 255, .82);
+  --card-border: rgba(200, 208, 225, .75);
+  --btn-glow: 0 6px 18px -6px rgba(79, 70, 229, .55);
+  --eyebrow-bg: rgba(37, 99, 235, .09); --eyebrow-text: #3b4cca;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --grad: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 55%, #06b6d4 100%);
+    --grad-soft: linear-gradient(135deg, rgba(59,130,246,.16), rgba(139,92,246,.16) 55%, rgba(6,182,212,.16));
+    --glow-1: rgba(59, 130, 246, .20); --glow-2: rgba(139, 92, 246, .18); --glow-3: rgba(6, 182, 212, .13);
+    --dot: rgba(255, 255, 255, .045);
+    --bg: #0a0c12;
+    --card: rgba(22, 25, 34, .78);
+    --card-border: rgba(255, 255, 255, .08);
+    --btn-glow: 0 6px 20px -6px rgba(139, 92, 246, .6);
+    --eyebrow-bg: rgba(139, 92, 246, .16); --eyebrow-text: #c4b5fd;
+  }
+}
+:root[data-theme="dark"] {
+  --grad: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 55%, #06b6d4 100%);
+  --grad-soft: linear-gradient(135deg, rgba(59,130,246,.16), rgba(139,92,246,.16) 55%, rgba(6,182,212,.16));
+  --glow-1: rgba(59, 130, 246, .20); --glow-2: rgba(139, 92, 246, .18); --glow-3: rgba(6, 182, 212, .13);
+  --dot: rgba(255, 255, 255, .045);
+  --bg: #0a0c12;
+  --card: rgba(22, 25, 34, .78);
+  --card-border: rgba(255, 255, 255, .08);
+  --btn-glow: 0 6px 20px -6px rgba(139, 92, 246, .6);
+  --eyebrow-bg: rgba(139, 92, 246, .16); --eyebrow-text: #c4b5fd;
+}
+
+/* Background: three soft colour glows + a faint dot grid, fixed behind content */
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 620px at 8% -8%, var(--glow-1), transparent 62%),
+    radial-gradient(900px 560px at 100% 4%, var(--glow-2), transparent 60%),
+    radial-gradient(1000px 700px at 55% 112%, var(--glow-3), transparent 62%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 75%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 75%);
+}
+
+/* Top bar */
+.topbar { background: color-mix(in srgb, var(--surface) 72%, transparent); border-bottom-color: var(--card-border); }
+.topbar::after {   /* thin gradient hairline under the bar */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--grad); opacity: .55;
+}
+.brand svg { color: #6d5ce8; }
+.brand span {
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-weight: 800; letter-spacing: -.02em;
+}
+nav button[aria-selected="true"] { background: var(--grad); color: #fff; box-shadow: var(--btn-glow); }
+
+/* Page headings */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 7px; margin-bottom: 10px;
+  font-size: 12px; font-weight: 600; letter-spacing: .02em;
+  padding: 4px 11px 4px 9px; border-radius: 999px;
+  background: var(--eyebrow-bg); color: var(--eyebrow-text);
+}
+.eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--grad); }
+.view-head h1 { font-size: 28px; font-weight: 750; letter-spacing: -.025em; }
+.view-head h1 .hl { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.view-head { margin-bottom: 22px; }
+
+/* Cards: frosted glass that lets the background glow through */
+.card, .tile {
+  background: var(--card); border-color: var(--card-border);
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px -12px rgba(30, 41, 80, .18);
+  transition: box-shadow .2s, transform .2s;
+}
+.card:hover { box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 14px 32px -14px rgba(60, 50, 140, .28); }
+.card-head h2 { display: flex; align-items: center; gap: 8px; }
+.card-head h2::before {   /* small gradient marker before each card title */
+  content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--grad);
+}
+
+/* Buttons */
+.btn { background: var(--grad); background-size: 140% 140%; box-shadow: var(--btn-glow); transition: filter .15s, transform .15s, box-shadow .15s; }
+.btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn.secondary { background: var(--surface); box-shadow: none; }
+.btn.secondary:hover { transform: none; border-color: #8b7cf0; color: #6d5ce8; }
+.segmented { background: var(--grad-soft); }
+.chip:hover { border-color: #8b7cf0; color: #6d5ce8; background: var(--grad-soft); }
+.bar-fill { background: var(--grad); }
+input[type=range] { accent-color: #6d5ce8; }
+input[type=text]:focus-visible, textarea:focus-visible, select:focus-visible { outline-color: #7c6cf0; box-shadow: 0 0 0 4px rgba(124, 108, 240, .15); }
+
+/* Explore: rank badges */
+.results .rank {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 11px; font-weight: 700; color: #fff; background: var(--grad);
+}
+.results li { border-radius: 8px; transition: background .15s; padding-left: 6px; padding-right: 6px; }
+.results li:hover { background: var(--grad-soft); }
+.latency .big { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 26px; }
+
+/* Benchmark tiles: gradient top edge, gradient numbers */
+.tile { position: relative; overflow: hidden; }
+.tile::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--grad); }
+.tile .val { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Ask */
+.answer-card { position: relative; overflow: hidden; }
+.answer-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--grad); }
+.cite { background: var(--grad); color: #fff; }
+.empty-state { background: var(--grad-soft); }
+
+/* Footer */
+.site-foot {
+  max-width: 1280px; margin: 0 auto; padding: 0 20px 28px; display: flex; flex-wrap: wrap; gap: 6px 18px;
+  font-size: 12px; color: var(--text-3);
+}
+.site-foot b { color: var(--text-2); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) { .card, .btn { transition: none; } .btn:hover { transform: none; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/>
+        <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" opacity=".55"/>
+        <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+      </svg>
+      <span>Nearwise</span>
+    </div>
+    <nav role="tablist" aria-label="Views">
+      <button role="tab" data-view="explore" aria-selected="true">Explore</button>
+      <button role="tab" data-view="documents" aria-selected="false">Documents</button>
+      <button role="tab" data-view="ask" aria-selected="false">Ask</button>
+      <button role="tab" data-view="benchmark" aria-selected="false">Benchmark</button>
+    </nav>
+    <div class="topbar-right">
+      <span class="pill" id="ollamaPill" title="Ollama provides embeddings and answers for Documents and Ask"><span class="dot"></span><span>Ollama</span></span>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle colour theme" title="Toggle theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ═══ EXPLORE ═══════════════════════════════════════════════════════ -->
+<section class="view active" id="view-explore">
+  <div class="view-head">
+    <span class="eyebrow">Vector search playground</span>
+    <h1>Explore the <span class="hl">index</span></h1>
+    <p>24 short texts on four topics, embedded into 16 dimensions on the server. Search them with any index and distance metric, and see where the matches sit in a 2-D projection of the space.</p>
+  </div>
+  <div class="grid-explore">
+    <div class="stack">
+      <div class="card ex-query">
+        <form class="fields" id="searchForm">
+          <label class="field">Query
+            <div class="row">
+              <input type="text" id="query" placeholder="Search the demo items   (press / to focus)" autocomplete="off">
+              <button class="btn shrink" type="submit">Search</button>
+            </div>
+          </label>
+          <div class="field">Index
+            <div class="segmented" id="algoSeg">
+              <button type="button" data-algo="hnsw" aria-pressed="true">HNSW</button>
+              <button type="button" data-algo="kdtree" aria-pressed="false">KD-Tree</button>
+              <button type="button" data-algo="bruteforce" aria-pressed="false">Brute force</button>
+            </div>
+          </div>
+          <div class="row">
+            <label class="field">Metric
+              <select id="metric">
+                <option value="cosine">Cosine</option>
+                <option value="euclidean">Euclidean</option>
+                <option value="manhattan">Manhattan</option>
+              </select>
+            </label>
+            <label class="field"><span>Results: <span id="kVal" class="mono">5</span></span>
+              <input type="range" id="k" min="1" max="10" value="5">
+            </label>
+          </div>
+        </form>
+      </div>
+
+      <div class="card ex-results">
+        <div class="card-head"><h2>Nearest neighbours</h2><span class="hint" id="searchMeta"></span></div>
+        <div class="latency" id="latency" hidden><span class="big mono" id="latencyVal"></span><span class="muted small">search time</span></div>
+        <ol class="results" id="results"></ol>
+        <div class="suggest" id="suggest"><span class="muted small">Try:</span></div>
+      </div>
+
+      <div class="card ex-timing">
+        <div class="card-head"><h2>Index timing</h2><button class="btn secondary" id="timeBtn" type="button">Time all three</button></div>
+        <div class="bars" id="timingBars"><div class="empty">Median of 15 runs of the current query on each index.</div></div>
+      </div>
+
+      <div class="card ex-add">
+        <div class="card-head"><h2>Add an item</h2></div>
+        <form class="fields" id="addForm">
+          <input type="text" id="addText" placeholder="Short text, e.g. Saturn's rings are made of ice" autocomplete="off">
+          <div class="row">
+            <select id="addCat" aria-label="Topic">
+              <option value="space">Space</option><option value="music">Music</option>
+              <option value="finance">Finance</option><option value="health">Health</option>
+              <option value="custom">Other</option>
+            </select>
+            <button class="btn secondary shrink" type="submit">Add</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card ex-plot">
+        <div class="card-head"><h2>Vector space</h2><span class="hint">PCA projection, 16-D → 2-D · hover a point</span></div>
+        <div class="plot-wrap"><canvas id="plot" role="img" aria-label="Scatter plot of the demo items in a 2-D projection; results are listed on the left"></canvas></div>
+        <div class="legend" id="legend"></div>
+        <canvas class="qvec" id="qvec" hidden aria-label="Query embedding values"></canvas>
+      </div>
+      <div class="card ex-layers">
+        <div class="card-head"><h2>HNSW layers</h2><span class="hint">nodes and edges per layer (cosine graph)</span></div>
+        <div class="bars" id="layers"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DOCUMENTS ═════════════════════════════════════════════════════ -->
+<section class="view" id="view-documents">
+  <div class="view-head">
+    <span class="eyebrow">Your knowledge base</span>
+    <h1>Your <span class="hl">documents</span></h1>
+    <p>Text is split into 250-word chunks with a 30-word overlap, embedded by Ollama and indexed with HNSW. The index is saved to disk after every change.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h2>Add a document</h2><span class="hint">or drop a .txt / .md file on the text box</span></div>
+      <form class="fields" id="docForm">
+        <label class="field">Title<input type="text" id="docTitle" placeholder="e.g. Operating systems: scheduling notes"></label>
+        <label class="field"><span class="field-row"><span>Text</span><span class="muted mono" id="docEstimate"></span></span>
+          <textarea id="docText" placeholder="Paste notes, an article, documentation…"></textarea></label>
+        <div class="row">
+          <label class="btn secondary shrink file-btn">Choose file<input type="file" id="docFile" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden></label>
+          <span class="status" id="docStatus"></span>
+          <button class="btn shrink" type="submit" id="docBtn">Embed and index</button>
+        </div>
+      </form>
+      <div class="notice" id="ollamaHelp" hidden style="margin-top:14px">
+        Ollama is not reachable. Install it from ollama.com, then run<br>
+        <code>ollama pull nomic-embed-text</code> and <code>ollama pull llama3.2</code>.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Indexed documents</h2><span class="hint" id="docCount"></span></div>
+      <ul class="doc-list" id="docList"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ASK ═══════════════════════════════════════════════════════════ -->
+<section class="view" id="view-ask">
+  <div class="view-head">
+    <span class="eyebrow">Retrieval-augmented generation</span>
+    <h1>Ask your <span class="hl">documents</span></h1>
+    <p>The question is embedded, HNSW retrieves the closest chunks, and the model is told to answer from those sources only. Check its answer against the sources listed below it.</p>
+  </div>
+  <div class="ask-wrap stack">
+    <div class="card">
+      <form class="fields" id="askForm">
+        <textarea id="question" rows="3" style="min-height:84px" placeholder="What does my documentation say about…?"></textarea>
+        <div class="row">
+          <span class="muted small"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to ask</span>
+          <select id="askK" class="shrink" style="width:auto" aria-label="Number of sources">
+            <option value="2">2 sources</option><option value="3" selected>3 sources</option><option value="5">5 sources</option>
+          </select>
+          <button class="btn shrink" type="submit" id="askBtn">Ask</button>
+        </div>
+      </form>
+    </div>
+    <p class="muted small" id="askContext"></p>
+    <div class="stack" id="answers"></div>
+  </div>
+</section>
+
+<!-- ═══ BENCHMARK ═════════════════════════════════════════════════════ -->
+<section class="view" id="view-benchmark">
+  <div class="view-head">
+    <span class="eyebrow">HNSW: simple vs. heuristic</span>
+    <h1>Recall <span class="hl">benchmark</span></h1>
+    <p>Builds two HNSW graphs on the same clustered data: <b>simple</b> neighbour selection (the M closest candidates) and the <b>heuristic</b> from Malkov &amp; Yashunin (only neighbours that add a new direction). Each point is one <span class="mono">ef</span> setting; recall@10 is measured against exact brute-force results.</p>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <form class="bench-controls" id="benchForm">
+        <label class="field">Vectors<select id="bN"><option>2000</option><option selected>5000</option><option>10000</option><option>20000</option></select></label>
+        <label class="field">Dimensions<select id="bDim"><option>32</option><option selected>64</option><option>128</option></select></label>
+        <label class="field">Metric<select id="bMetric"><option value="cosine">Cosine</option><option value="euclidean">Euclidean</option></select></label>
+        <button class="btn" type="submit" id="benchBtn">Run benchmark</button>
+      </form>
+      <div class="status" id="benchStatus" style="margin-top:10px"></div>
+    </div>
+    <div id="benchOut" hidden class="stack">
+      <div class="tiles" id="tiles"></div>
+      <div class="card">
+        <div class="card-head"><h2>Recall@10 vs. query latency</h2><span class="hint">up and to the left is better</span></div>
+        <div class="legend" style="margin:0 0 8px">
+          <span><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="var(--s-heur)"/></svg>Heuristic</span>
+          <span><svg viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" fill="var(--s-simple)"/></svg>Simple</span>
+        </div>
+        <canvas id="recallChart" role="img" aria-label="Recall versus latency for both HNSW variants; values in the table below"></canvas>
+        <details style="margin-top:12px">
+          <summary class="toggle">Show data table</summary>
+          <table class="data" id="benchTable"></table>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-foot">
+  <span><b>Nearwise</b> · vector search &amp; RAG in C++17</span>
+  <span>HNSW · KD-Tree · brute force</span>
+  <span>Embeddings &amp; answers run locally via Ollama</span>
+</footer>
+<div id="tip" role="tooltip"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+// ════════════════════════════════════════════════════════════════════
+//  Utilities
+// ════════════════════════════════════════════════════════════════════
+const $ = (sel, root = document) => root.querySelector(sel);
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+/** Fetch JSON from the API; throws Error(message) on HTTP errors. */
+async function api(path, options = {}) {
+  const init = { ...options };
+  if (init.body && typeof init.body !== 'string') {
+    init.body = JSON.stringify(init.body);
+    init.headers = { 'Content-Type': 'application/json' };
+  }
+  const res = await fetch(path, init);
+  if (res.status === 204) return null;
+  let data = null;
+  try { data = await res.json(); } catch { /* non-JSON body */ }
+  if (!res.ok) throw new Error((data && data.error) || `HTTP ${res.status}`);
+  return data;
+}
+
+/** Create an element; children may be strings (always inserted as text). */
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') node.className = v;
+    else if (k === 'dataset') Object.assign(node.dataset, v);
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c != null) node.append(c instanceof Node ? c : String(c));
+  return node;
+}
+
+const fmtMicros = us => us < 1000 ? `${us < 10 ? us.toFixed(1) : Math.round(us)} µs` : `${(us / 1000).toFixed(2)} ms`;
+const fmtPct = v => `${(v * 100).toFixed(1)}%`;
+
+function setStatus(node, text, kind = '') {
+  node.className = 'status' + (kind ? ' ' + kind : '');
+  node.replaceChildren();
+  if (kind === 'busy') node.append(el('span', { class: 'spinner' }), ' ', text);
+  else node.textContent = text;
+}
+
+/** Size a canvas for the device pixel ratio; returns a 2-D context in CSS pixels. */
+function prepareCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  const g = canvas.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  return { g, w, h };
+}
+
+const tip = $('#tip');
+function showTip(evt, nodes) {
+  tip.replaceChildren(...nodes);
+  tip.style.display = 'block';
+  const x = Math.min(evt.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+  const y = Math.min(evt.clientY + 14, window.innerHeight - tip.offsetHeight - 8);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const hideTip = () => { tip.style.display = 'none'; };
+
+/** Brief notification in the corner; errors stay a little longer. */
+function toast(message, kind = '') {
+  const t = el('div', { class: 'toast' + (kind ? ' ' + kind : ''), role: kind === 'error' ? 'alert' : 'status' }, message);
+  $('#toasts').append(t);
+  setTimeout(() => t.remove(), kind === 'error' ? 6000 : 3000);
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  Theme + navigation
+// ════════════════════════════════════════════════════════════════════
+const redrawers = [];
+function applyTheme(theme) {
+  if (theme) document.documentElement.dataset.theme = theme;
+  else delete document.documentElement.dataset.theme;
+  redrawers.forEach(fn => fn());
+}
+try { applyTheme(localStorage.getItem('nearwise-theme')); } catch { /* storage unavailable */ }
+$('#themeBtn').addEventListener('click', () => {
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const current = document.documentElement.dataset.theme || (dark ? 'dark' : 'light');
+  const next = current === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try { localStorage.setItem('nearwise-theme', next); } catch { /* ignore */ }
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => redrawers.forEach(fn => fn()));
+
+function showView(name) {
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === name));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  if (name === 'documents' || name === 'ask') loadDocs();
+  redrawers.forEach(fn => fn());
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+
+// ════════════════════════════════════════════════════════════════════
+//  Topic markers: colour + shape, so identity never relies on colour alone
+// ════════════════════════════════════════════════════════════════════
+const TOPICS = {
+  space:   { label: 'Space',   color: '--c-space',   shape: 'circle' },
+  music:   { label: 'Music',   color: '--c-music',   shape: 'square' },
+  finance: { label: 'Finance', color: '--c-finance', shape: 'triangle' },
+  health:  { label: 'Health',  color: '--c-health',  shape: 'diamond' },
+  custom:  { label: 'Other',   color: '--c-other',   shape: 'ring' },
+};
+const topicOf = cat => TOPICS[cat] || TOPICS.custom;
+
+function tracePath(g, shape, x, y, r) {
+  g.beginPath();
+  switch (shape) {
+    case 'square':   g.rect(x - r * .85, y - r * .85, r * 1.7, r * 1.7); break;
+    case 'triangle': g.moveTo(x, y - r * 1.1); g.lineTo(x + r, y + r * .75); g.lineTo(x - r, y + r * .75); g.closePath(); break;
+    case 'diamond':  g.moveTo(x, y - r * 1.15); g.lineTo(x + r * 1.05, y); g.lineTo(x, y + r * 1.15); g.lineTo(x - r * 1.05, y); g.closePath(); break;
+    default:         g.arc(x, y, r, 0, Math.PI * 2);
+  }
+}
+
+function drawMarker(g, cat, x, y, r) {
+  const t = topicOf(cat), color = css(t.color);
+  tracePath(g, t.shape, x, y, r);
+  g.lineWidth = 2;
+  if (t.shape === 'ring') { g.fillStyle = css('--surface'); g.fill(); g.strokeStyle = color; g.stroke(); return; }
+  g.fillStyle = color; g.fill();
+  g.strokeStyle = css('--surface'); g.stroke();   // 2px surface ring separates overlaps
+}
+
+function markerSvg(cat) {
+  const t = topicOf(cat), c = `var(${t.color})`;
+  const shapes = {
+    circle: `<circle cx="6" cy="6" r="5" fill="${c}"/>`,
+    square: `<rect x="1.5" y="1.5" width="9" height="9" fill="${c}"/>`,
+    triangle: `<path d="M6 .5 11.5 10.5H.5Z" fill="${c}"/>`,
+    diamond: `<path d="M6 0 12 6 6 12 0 6Z" fill="${c}"/>`,
+    ring: `<circle cx="6" cy="6" r="4.2" fill="none" stroke="${c}" stroke-width="2"/>`,
+  };
+  const span = el('span', { class: 'tag' });
+  span.innerHTML = `<svg viewBox="0 0 12 12" aria-hidden="true">${shapes[t.shape]}</svg>`;   // static markup only
+  span.append(t.label);
+  return span;
+}
+
+$('#legend').append(...Object.keys(TOPICS).map(markerSvg));
+
+// ════════════════════════════════════════════════════════════════════
+//  PCA (deterministic: same data always gives the same picture)
+// ════════════════════════════════════════════════════════════════════
+function pca2(rows) {
+  const n = rows.length, d = rows[0].length;
+  const mean = Array(d).fill(0);
+  rows.forEach(r => r.forEach((v, j) => { mean[j] += v / n; }));
+  const X = rows.map(r => r.map((v, j) => v - mean[j]));
+  // covariance matrix (d × d)
+  const C = Array.from({ length: d }, () => Array(d).fill(0));
+  for (const x of X) for (let i = 0; i < d; i++) for (let j = 0; j < d; j++) C[i][j] += x[i] * x[j] / n;
+
+  const mul = v => C.map(row => row.reduce((s, c, j) => s + c * v[j], 0));
+  const norm = v => { const s = Math.hypot(...v) || 1; return v.map(x => x / s); };
+  const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+  function component(exclude) {
+    let v = norm(Array.from({ length: d }, (_, i) => 1 + i / d));   // fixed start → stable result
+    for (let it = 0; it < 300; it++) {
+      let w = mul(v);
+      if (exclude) { const p = dot(w, exclude); w = w.map((x, i) => x - p * exclude[i]); }
+      w = norm(w);
+      if (dot(w, v) > 1 - 1e-12) { v = w; break; }
+      v = w;
+    }
+    // fix the sign so the largest loading is positive
+    const big = v.reduce((a, x) => Math.abs(x) > Math.abs(a) ? x : a, 0);
+    return big < 0 ? v.map(x => -x) : v;
+  }
+  const pc1 = component(null), pc2 = component(pc1);
+  return { project: r => { const x = r.map((v, j) => v - mean[j]); return [dot(x, pc1), dot(x, pc2)]; } };
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  Explore view
+// ════════════════════════════════════════════════════════════════════
+const explore = { items: [], points: [], proj: null, hits: new Set(), query: null, queryVec: null, hover: null, algo: 'hnsw', rank: new Map() };
+
+async function loadItems() {
+  explore.items = await api('/api/demo/items');
+  if (explore.items.length >= 2) {
+    explore.proj = pca2(explore.items.map(i => i.embedding));
+    explore.points = explore.items.map(item => {
+      const [x, y] = explore.proj.project(item.embedding);
+      return { x, y, item };
+    });
+  } else explore.points = [];
+  if (explore.queryVec && explore.proj) {
+    const [x, y] = explore.proj.project(explore.queryVec);
+    explore.query = { x, y };
+  }
+  drawPlot();
+}
+
+function plotScale(w, h) {
+  const pad = 52;   // room above the top cluster for its label
+  const all = explore.points.concat(explore.query ? [explore.query] : []);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const p of all) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+  const sx = (w - 2 * pad) / ((x1 - x0) || 1), sy = (h - 2 * pad) / ((y1 - y0) || 1);
+  return p => [pad + (p.x - x0) * sx, h - pad - (p.y - y0) * sy];
+}
+
+function drawPlot() {
+  const canvas = $('#plot');
+  if (!canvas.clientWidth) return;
+  const { g, w, h } = prepareCanvas(canvas);
+  if (!explore.points.length) {
+    g.fillStyle = css('--text-3'); g.font = '13px Inter, sans-serif'; g.textAlign = 'center';
+    g.fillText('Loading…', w / 2, h / 2);
+    return;
+  }
+  const S = plotScale(w, h);
+
+  // recessive grid
+  g.strokeStyle = css('--grid'); g.lineWidth = 1;
+  for (let i = 1; i < 6; i++) {
+    g.beginPath(); g.moveTo((w * i) / 6, 0); g.lineTo((w * i) / 6, h); g.stroke();
+    g.beginPath(); g.moveTo(0, (h * i) / 6); g.lineTo(w, (h * i) / 6); g.stroke();
+  }
+
+  // links from query to its neighbours
+  if (explore.query) {
+    const [qx, qy] = S(explore.query);
+    g.strokeStyle = css('--text-3'); g.setLineDash([3, 4]); g.lineWidth = 1;
+    for (const p of explore.points) {
+      if (!explore.hits.has(p.item.id)) continue;
+      const [px, py] = S(p);
+      g.beginPath(); g.moveTo(qx, qy); g.lineTo(px, py); g.stroke();
+    }
+    g.setLineDash([]);
+  }
+
+  // points: non-hits first so hits draw on top
+  const ordered = [...explore.points].sort((a, b) => explore.hits.has(a.item.id) - explore.hits.has(b.item.id));
+  for (const p of ordered) {
+    const [x, y] = S(p);
+    const hit = explore.hits.has(p.item.id), hov = explore.hover === p;
+    if (hit || hov) {
+      g.beginPath(); g.arc(x, y, 13, 0, Math.PI * 2);
+      g.strokeStyle = css(hov ? '--text' : '--text-2'); g.lineWidth = 1.5; g.stroke();
+    }
+    drawMarker(g, p.item.category, x, y, hit ? 8.5 : 7);
+  }
+
+  // Text with a surface-coloured halo so labels stay readable over marks.
+  const label = (txt, x, y, font, color, align = 'center') => {
+    g.font = font; g.textAlign = align; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.lineWidth = 4; g.strokeStyle = css('--surface'); g.strokeText(txt, x, y);
+    g.fillStyle = css(color); g.fillText(txt, x, y);
+  };
+
+  // direct labels: each topic named just above its cluster
+  for (const [cat, t] of Object.entries(TOPICS)) {
+    if (cat === 'custom') continue;
+    const pts = explore.points.filter(p => p.item.category === cat).map(S);
+    if (!pts.length) continue;
+    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+    const top = Math.min(...pts.map(p => p[1]));
+    label(t.label, Math.min(Math.max(cx, 40), w - 40), Math.max(top - 18, 12), '600 12px Inter, sans-serif', '--text-2');
+  }
+
+  // rank numbers next to the search hits (1 = nearest)
+  for (const p of explore.points) {
+    const rank = explore.rank.get(p.item.id);
+    if (!rank) continue;
+    const [x, y] = S(p);
+    label(String(rank), x - 15, y, '700 11px Inter, sans-serif', '--text', 'right');   // left side: clear of topic labels
+  }
+
+  // query marker: a crosshair in text colour, labelled
+  if (explore.query) {
+    const [qx, qy] = S(explore.query);
+    g.strokeStyle = css('--text'); g.lineWidth = 2;
+    g.beginPath(); g.arc(qx, qy, 7, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.moveTo(qx - 12, qy); g.lineTo(qx + 12, qy); g.moveTo(qx, qy - 12); g.lineTo(qx, qy + 12); g.stroke();
+    label('query', qx + 15, qy + 14, '600 12px Inter, sans-serif', '--text', 'left');
+  }
+}
+redrawers.push(drawPlot, drawQueryVector);
+window.addEventListener('resize', () => redrawers.forEach(fn => fn()));
+
+$('#plot').addEventListener('mousemove', evt => {
+  if (!explore.points.length) return;
+  const r = evt.currentTarget.getBoundingClientRect(), mx = evt.clientX - r.left, my = evt.clientY - r.top;
+  const S = plotScale(r.width, r.height);
+  let best = null, bestD = 16;
+  for (const p of explore.points) {
+    const [x, y] = S(p), d = Math.hypot(x - mx, y - my);
+    if (d < bestD) { bestD = d; best = p; }
+  }
+  if (best !== explore.hover) { explore.hover = best; drawPlot(); }
+  if (best) showTip(evt, [markerSvg(best.item.category), el('br'), best.item.text]);
+  else hideTip();
+});
+$('#plot').addEventListener('mouseleave', () => { explore.hover = null; hideTip(); drawPlot(); });
+
+function drawQueryVector() {
+  const canvas = $('#qvec');
+  if (!explore.queryVec || canvas.hidden || !canvas.clientWidth) return;
+  const { g, w, h } = prepareCanvas(canvas);
+  const v = explore.queryVec, n = v.length;
+  const hi = Math.max(...v, 1e-6), lo = Math.min(...v, 0);   // values can be negative
+  const blocks = ['space', 'music', 'finance', 'health'], per = n / blocks.length;
+  const bw = w / n, top = 4, bottom = h - 18;
+  const Y = x => top + (hi - x) / (hi - lo) * (bottom - top);
+  const zero = Y(0);
+  v.forEach((x, i) => {
+    const y = Y(x), bh = Math.abs(zero - y);
+    g.fillStyle = css(topicOf(blocks[Math.floor(i / per)]).color);
+    g.beginPath();
+    if (x >= 0) g.roundRect(i * bw + 2, y, bw - 4, Math.max(bh, 1), [3, 3, 0, 0]);
+    else g.roundRect(i * bw + 2, zero, bw - 4, Math.max(bh, 1), [0, 0, 3, 3]);
+    g.fill();
+  });
+  g.strokeStyle = css('--border'); g.lineWidth = 1;
+  g.beginPath(); g.moveTo(0, zero + .5); g.lineTo(w, zero + .5); g.stroke();
+  g.fillStyle = css('--text-3'); g.font = '11px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const short = per * bw < 110;   // narrow screens: topic name only
+  blocks.forEach((b, i) => g.fillText(short ? topicOf(b).label : `${topicOf(b).label} dimensions`, (i + .5) * per * bw, h - 3));
+}
+
+function renderResults(data) {
+  const list = $('#results');
+  list.replaceChildren();
+  if (!data.results.length) { list.append(el('li', { class: 'empty', style: 'display:block;border:0' }, 'No results.')); return; }
+  data.results.forEach((r, i) => {
+    // hovering a row highlights its point on the plot
+    const point = () => explore.points.find(p => p.item.id === r.id) || null;
+    list.append(el('li', {
+        onmouseenter: () => { explore.hover = point(); drawPlot(); },
+        onmouseleave: () => { explore.hover = null; drawPlot(); } },
+      el('span', { class: 'rank mono' }, i + 1),
+      el('div', {}, el('div', { class: 'txt' }, r.text), markerSvg(r.category)),
+      el('span', { class: 'dist mono', title: `${data.metric} distance` }, r.distance.toFixed(4)),
+      el('button', { class: 'del-btn', title: 'Delete item', 'aria-label': `Delete ${r.text}`, onclick: () => deleteItem(r.id) }, '✕')
+    ));
+  });
+}
+
+async function runSearch() {
+  const q = $('#query').value.trim();
+  if (!q) return;
+  const k = $('#k').value, metric = $('#metric').value;
+  try {
+    const params = new URLSearchParams({ q, k, metric, algo: explore.algo });
+    const data = await api('/api/demo/search?' + params);
+    explore.hits = new Set(data.results.map(r => r.id));
+    explore.rank = new Map(data.results.map((r, i) => [r.id, i + 1]));
+    explore.queryVec = data.query;
+    const [x, y] = explore.proj.project(data.query);
+    explore.query = { x, y };
+    $('#latency').hidden = false;
+    $('#latencyVal').textContent = fmtMicros(data.micros);
+    $('#searchMeta').textContent = `${$('#algoSeg [aria-pressed="true"]').textContent} · ${metric} · k=${k}`;
+    renderResults(data);
+    $('#suggest').hidden = true;
+    $('#qvec').hidden = false;
+    drawPlot(); drawQueryVector();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+async function deleteItem(id) {
+  try {
+    await api(`/api/demo/items/${id}`, { method: 'DELETE' });
+    explore.hits.delete(id); explore.rank.delete(id);
+    await loadItems(); loadLayers();
+    if ($('#query').value.trim()) runSearch();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function runTiming() {
+  const q = $('#query').value.trim() || 'telescope';
+  const box = $('#timingBars');
+  try {
+    const t = await api('/api/demo/timing?' + new URLSearchParams({ q, k: $('#k').value, metric: $('#metric').value }));
+    const rows = [['HNSW', t.hnsw], ['KD-Tree', t.kdtree], ['Brute force', t.bruteforce]];
+    const max = Math.max(...rows.map(r => r[1]));
+    box.replaceChildren(...rows.map(([name, us]) => el('div', { class: 'bar-row' },
+      el('span', {}, name),
+      el('div', { class: 'bar-track' }, el('div', { class: 'bar-fill', style: `width:${Math.max(2, us / max * 100)}%` })),
+      el('span', { class: 'v mono' }, fmtMicros(us)))),
+      el('p', { class: 'muted small' }, `With only ${t.items} items, a plain scan is often fastest: index structures pay off at scale (see Benchmark).`));
+  } catch (e) { box.replaceChildren(el('div', { class: 'empty' }, e.message)); }
+}
+
+async function loadLayers() {
+  try {
+    const gi = await api('/api/demo/graph?metric=cosine');
+    const max = Math.max(1, ...gi.layers.map(l => l.nodes));
+    $('#layers').replaceChildren(...gi.layers.map((l, i) => el('div', { class: 'bar-row' },
+      el('span', { class: 'mono' }, `Layer ${i}`),
+      el('div', { class: 'bar-track' }, el('div', { class: 'bar-fill', style: `width:${Math.max(2, l.nodes / max * 100)}%` })),
+      el('span', { class: 'v mono' }, `${l.nodes} n · ${l.edges} e`))));
+  } catch { /* server offline */ }
+}
+
+$('#searchForm').addEventListener('submit', e => { e.preventDefault(); runSearch(); });
+$('#k').addEventListener('input', e => { $('#kVal').textContent = e.target.value; });
+$('#metric').addEventListener('change', () => $('#query').value.trim() && runSearch());
+$('#algoSeg').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  explore.algo = b.dataset.algo;
+  document.querySelectorAll('#algoSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  if ($('#query').value.trim()) runSearch();
+});
+$('#timeBtn').addEventListener('click', runTiming);
+
+// Example queries, shown until the first search.
+for (const q of ['telescope', 'jazz piano', 'stock market', 'sleep and exercise', 'rocket launch']) {
+  $('#suggest').append(el('button', { class: 'chip', type: 'button', onclick: () => { $('#query').value = q; runSearch(); } }, q));
+}
+
+// "/" jumps to the search box from anywhere that isn't a text field.
+document.addEventListener('keydown', e => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+  e.preventDefault();
+  showView('explore');
+  $('#query').focus();
+});
+$('#addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = $('#addText').value.trim();
+  if (!text) return;
+  try {
+    await api('/api/demo/items', { method: 'POST', body: { text, category: $('#addCat').value } });
+    $('#addText').value = '';
+    await loadItems(); loadLayers();
+  } catch (err) { toast(err.message, 'error'); }
+});
+
+// ════════════════════════════════════════════════════════════════════
+//  Status
+// ════════════════════════════════════════════════════════════════════
+async function loadStatus() {
+  const pill = $('#ollamaPill');
+  try {
+    const s = await api('/api/status');
+    pill.className = 'pill ' + (s.ollama ? 'ok' : 'bad');
+    pill.lastElementChild.textContent = s.ollama ? 'Ollama online' : 'Ollama offline';
+    pill.title = s.ollama ? `Embeddings: ${s.embedModel} · Answers: ${s.genModel}` : 'Start Ollama to use Documents and Ask';
+    $('#ollamaHelp').hidden = s.ollama;
+  } catch {
+    pill.className = 'pill bad'; pill.lastElementChild.textContent = 'Server offline';
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  Documents
+// ════════════════════════════════════════════════════════════════════
+// Chunks of one document are titled "Title (2/5)"; group them back together.
+function groupChunks(chunks) {
+  const docs = new Map();
+  for (const c of chunks) {
+    const m = c.title.match(/^(.*) \((\d+)\/(\d+)\)$/);
+    const name = m ? m[1] : c.title;
+    if (!docs.has(name)) docs.set(name, { title: name, chunks: [], words: 0 });
+    const d = docs.get(name);
+    d.chunks.push(c); d.words += c.words;
+    if (d.chunks.length > 1) d.words -= 30;   // consecutive chunks share a 30-word overlap
+  }
+  return [...docs.values()];
+}
+
+const docState = { docs: [], chunks: 0 };
+
+async function loadDocs() {
+  const list = $('#docList');
+  try {
+    const chunks = await api('/api/docs');
+    docState.docs = groupChunks(chunks);
+    docState.chunks = chunks.length;
+    const n = docState.docs.length;
+    $('#docCount').textContent = `${n} document${n === 1 ? '' : 's'} · ${chunks.length} chunk${chunks.length === 1 ? '' : 's'}`;
+    updateAskContext();
+    if (!n) {
+      list.replaceChildren(el('li', { class: 'empty-state' },
+        el('div', { class: 'empty-title' }, 'No documents yet'),
+        el('div', {}, 'Paste text or drop a file on the left. Each document is chunked, embedded and indexed; then question it in Ask.')));
+      return;
+    }
+    list.replaceChildren(...docState.docs.map(d => el('li', {},
+      el('span', { class: 'title' }, d.title),
+      el('button', { class: 'del-btn', title: 'Delete document', 'aria-label': `Delete ${d.title}`, onclick: () => deleteDocument(d) }, '✕'),
+      el('span', { class: 'preview' }, d.chunks[0].preview),
+      el('span', { class: 'meta mono' }, `${d.words.toLocaleString()} words · ${d.chunks.length} chunk${d.chunks.length === 1 ? '' : 's'}`),
+      d.chunks.length > 1 ? el('details', { class: 'chunks' },
+        el('summary', {}, 'Show chunks'),
+        el('ol', {}, ...d.chunks.map(c => el('li', {}, el('span', { class: 'mono muted' }, `#${c.id} `), c.preview)))) : null)));
+  } catch (e) { list.replaceChildren(el('li', { class: 'empty' }, e.message)); }
+}
+
+async function deleteDocument(doc) {
+  const n = doc.chunks.length;
+  if (!confirm(`Delete "${doc.title}" (${n} chunk${n === 1 ? '' : 's'})?`)) return;
+  try {
+    for (const c of doc.chunks) await api(`/api/docs/${c.id}`, { method: 'DELETE' });
+    toast(`Deleted "${doc.title}"`);
+  } catch (e) { toast(e.message, 'error'); }
+  loadDocs();
+}
+
+// Live estimate of how many chunks the text becomes (250 words, 30 overlap).
+function updateEstimate() {
+  const words = ($('#docText').value.match(/\S+/g) || []).length;
+  const chunks = words <= 250 ? (words ? 1 : 0) : Math.ceil((words - 250) / 220) + 1;
+  $('#docEstimate').textContent = words ? `${words.toLocaleString()} words → ${chunks} chunk${chunks === 1 ? '' : 's'}` : '';
+}
+$('#docText').addEventListener('input', updateEstimate);
+
+async function loadFile(file) {
+  if (!file) return;
+  if (file.size > 4 * 1024 * 1024) { toast('File is larger than 4 MB', 'error'); return; }
+  $('#docText').value = await file.text();
+  if (!$('#docTitle').value.trim()) $('#docTitle').value = file.name.replace(/\.(txt|md|markdown)$/i, '');
+  updateEstimate();
+}
+$('#docFile').addEventListener('change', e => loadFile(e.target.files[0]));
+const dropZone = $('#docText');
+['dragenter', 'dragover'].forEach(t => dropZone.addEventListener(t, e => { e.preventDefault(); dropZone.classList.add('drop'); }));
+['dragleave', 'drop'].forEach(t => dropZone.addEventListener(t, () => dropZone.classList.remove('drop')));
+dropZone.addEventListener('drop', e => { e.preventDefault(); loadFile(e.dataTransfer.files[0]); });
+
+/** Busy status with a live seconds counter; returns a function that stops it. */
+function elapsed(node, text, slowHint) {
+  const t0 = performance.now();
+  const tick = () => {
+    const s = Math.round((performance.now() - t0) / 1000);
+    setStatus(node, `${text}… ${s}s${s >= 8 && slowHint ? ` (${slowHint})` : ''}`, 'busy');
+  };
+  tick();
+  const id = setInterval(tick, 1000);
+  return () => clearInterval(id);
+}
+
+$('#docForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const title = $('#docTitle').value.trim(), text = $('#docText').value.trim();
+  const status = $('#docStatus'), btn = $('#docBtn');
+  if (!title || !text) { setStatus(status, 'A title and some text are both required.', 'error'); return; }
+  btn.disabled = true;
+  const stop = elapsed(status, 'Embedding with Ollama', 'the first request loads the model');
+  try {
+    const r = await api('/api/docs', { method: 'POST', body: { title, text } });
+    stop();
+    setStatus(status, `Indexed ${r.ids.length} chunk${r.ids.length === 1 ? '' : 's'}.`, 'ok');
+    toast(`Indexed "${title}"`);
+    $('#docTitle').value = ''; $('#docText').value = ''; $('#docFile').value = '';
+    updateEstimate();
+    loadDocs();
+  } catch (err) { stop(); setStatus(status, err.message, 'error'); loadStatus(); }
+  btn.disabled = false;
+});
+
+// ════════════════════════════════════════════════════════════════════
+//  Ask
+// ════════════════════════════════════════════════════════════════════
+function updateAskContext() {
+  const n = docState.docs.length;
+  $('#askContext').textContent = n
+    ? `Searching ${n} document${n === 1 ? '' : 's'} (${docState.chunks} chunk${docState.chunks === 1 ? '' : 's'}).`
+    : 'No documents indexed yet: add some in Documents first.';
+}
+
+/** Answer text with "[n]" turned into buttons that reveal source n; everything else stays plain text. */
+function answerNodes(text, sources, card) {
+  const out = [];
+  let last = 0;
+  for (const m of text.matchAll(/\[(\d+)\]/g)) {
+    const n = Number(m[1]);
+    out.push(text.slice(last, m.index));
+    out.push(n >= 1 && n <= sources.length
+      ? el('button', { class: 'cite', type: 'button', title: sources[n - 1].title, onclick: () => focusSource(card, n - 1) }, n)
+      : m[0]);
+    last = m.index + m[0].length;
+  }
+  out.push(text.slice(last));
+  return out;
+}
+
+function focusSource(card, i) {
+  const d = card.querySelectorAll('.sources details')[i];
+  if (!d) return;
+  d.open = true;
+  d.classList.add('flash');
+  d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  setTimeout(() => d.classList.remove('flash'), 1200);
+}
+
+const fmtMs = ms => ms < 1 ? `${Math.round(ms * 1000)} µs` : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
+
+$('#askForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const question = $('#question').value.trim();
+  if (!question) return;
+  const btn = $('#askBtn');
+  btn.disabled = true;
+
+  // Each question gets its own card: newest on top, earlier answers stay below.
+  const status = el('div', { class: 'status' });
+  const card = el('div', { class: 'card answer-card' }, el('div', { class: 'question' }, question), status);
+  $('#answers').prepend(card);
+  const stop = elapsed(status, 'Retrieving sources and generating', 'the first answer loads the model');
+  try {
+    const r = await api('/api/ask', { method: 'POST', body: { question, k: Number($('#askK').value) } });
+    stop();
+    const t = r.timings;
+    status.replaceWith(
+      el('div', { class: 'answer' }, ...answerNodes(r.answer, r.sources, card)),
+      el('div', { class: 'timings' },
+        el('span', { class: 'mono' }, r.model),
+        el('span', {}, `embed ${fmtMs(t.embedMs)}`),
+        el('span', {}, `HNSW search ${fmtMs(t.searchMs)}`),
+        el('span', {}, `generate ${fmtMs(t.generateMs)}`)),
+      el('div', { class: 'sources' }, ...r.sources.map((s, i) => el('details', {},
+        el('summary', {}, el('b', {}, `[${i + 1}]`), s.title, el('span', { class: 'mono' }, `distance ${s.distance.toFixed(3)}`)),
+        el('div', { class: 'src-text' }, s.text)))));
+    $('#question').value = '';
+  } catch (err) {
+    stop();
+    setStatus(status, err.message, 'error');
+    loadStatus();
+  }
+  btn.disabled = false;
+});
+$('#question').addEventListener('keydown', e => { if (e.key === 'Enter' && e.ctrlKey) $('#askForm').requestSubmit(); });
+
+// ════════════════════════════════════════════════════════════════════
+//  Benchmark
+// ════════════════════════════════════════════════════════════════════
+const bench = { data: null, hover: null, marks: [] };
+
+$('#benchForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#benchBtn'), status = $('#benchStatus');
+  const n = $('#bN').value, dim = $('#bDim').value, metric = $('#bMetric').value;
+  btn.disabled = true;
+  setStatus(status, `Building two graphs on ${Number(n).toLocaleString()} × ${dim}-D vectors…`, 'busy');
+  const t0 = performance.now();
+  try {
+    bench.data = await api('/api/bench/recall?' + new URLSearchParams({ n, dim, metric }));
+    setStatus(status, `Finished in ${((performance.now() - t0) / 1000).toFixed(1)} s · ${bench.data.queries} queries · k = ${bench.data.k} · ${bench.data.metric}`);
+    renderBench();
+  } catch (err) { setStatus(status, err.message, 'error'); }
+  btn.disabled = false;
+});
+
+function renderBench() {
+  const d = bench.data;
+  $('#benchOut').hidden = false;
+  const at = (arr, ef) => arr.find(p => p.ef === ef) || arr[Math.floor(arr.length / 2)];
+  const best = arr => arr.reduce((a, p) => p.recall > a.recall ? p : a, arr[0]);
+  const s40 = at(d.simple, 40), h40 = at(d.heuristic, 40);
+  const sBest = best(d.simple);
+  const target = d.heuristic.find(p => p.recall >= 0.99) || best(d.heuristic);
+  const tiles = [
+    ['Recall at ef = ' + h40.ef, `${fmtPct(s40.recall)} → ${fmtPct(h40.recall)}`, 'simple → heuristic'],
+    ['Simple graph, best recall', fmtPct(sBest.recall), `even at ef = ${d.simple[d.simple.length - 1].ef}`],
+    ['Speed-up vs. brute force', `${(d.bruteMicros / target.micros).toFixed(1)}×`, `heuristic at ${fmtPct(target.recall)} recall (ef = ${target.ef})`],
+    d.kdPrunedRecall >= 0
+      ? ['KD-Tree under cosine', `${fmtPct(d.kdPrunedRecall)} → ${fmtPct(d.kdExactRecall)}`, 'unsafe pruning → exact search']
+      : ['Graph build time', `${d.buildHeuristicS.toFixed(2)} s`, `simple: ${d.buildSimpleS.toFixed(2)} s`],
+  ];
+  $('#tiles').replaceChildren(...tiles.map(([l, v, s]) => el('div', { class: 'tile' },
+    el('div', { class: 'lbl' }, l), el('div', { class: 'val mono' }, v), el('div', { class: 'sub' }, s))));
+
+  const head = el('tr', {}, ...['Index', 'ef', 'Recall@10', 'Latency', 'Distances / query'].map(h => el('th', {}, h)));
+  const row = (name, ef, rec, us, dist) => el('tr', {}, el('td', {}, name), el('td', { class: 'mono' }, ef),
+    el('td', { class: 'mono' }, rec), el('td', { class: 'mono' }, us), el('td', { class: 'mono' }, dist));
+  $('#benchTable').replaceChildren(head,
+    row('Brute force', '–', '100.0%', fmtMicros(d.bruteMicros), d.n.toLocaleString()),
+    ...[['Heuristic', d.heuristic], ['Simple', d.simple]].flatMap(([name, pts]) =>
+      pts.map(p => row(name, p.ef, fmtPct(p.recall), fmtMicros(p.micros), Math.round(p.distances)))));
+  drawBench();
+}
+
+function drawBench() {
+  const d = bench.data, canvas = $('#recallChart');
+  if (!d || !canvas.clientWidth) return;
+  const { g, w, h } = prepareCanvas(canvas);
+  const P = { l: 52, r: 86, t: 14, b: 40 };
+  const all = d.simple.concat(d.heuristic);
+  const xMax = Math.max(...all.map(p => p.micros)) * 1.06;
+  const yMin = Math.max(0, Math.floor((Math.min(...all.map(p => p.recall)) - 0.04) * 10) / 10);
+  const X = v => P.l + (v / xMax) * (w - P.l - P.r);
+  const Y = v => P.t + (1 - (v - yMin) / (1 - yMin)) * (h - P.t - P.b);
+
+  g.font = '12px Inter, sans-serif'; g.lineWidth = 1;
+  const yStep = 1 - yMin > 0.3 ? 0.1 : 0.05;
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let v = yMin; v <= 1.0001; v += yStep) {
+    g.strokeStyle = css('--grid'); g.beginPath(); g.moveTo(P.l, Y(v)); g.lineTo(w - P.r, Y(v)); g.stroke();
+    g.fillStyle = css('--text-3'); g.fillText(Math.round(v * 100) + '%', P.l - 8, Y(v));
+  }
+  const raw = xMax / 5, mag = 10 ** Math.floor(Math.log10(raw));
+  const xStep = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let v = 0; v <= xMax; v += xStep) {
+    g.strokeStyle = css('--grid'); g.beginPath(); g.moveTo(X(v), P.t); g.lineTo(X(v), h - P.b); g.stroke();
+    g.fillStyle = css('--text-3'); g.fillText(fmtMicros(v).replace(' ', ' '), X(v), h - P.b + 8);
+  }
+  g.fillText('latency per query', (P.l + w - P.r) / 2, h - 16);
+
+  bench.marks = [];
+  const series = [['Simple', d.simple, '--s-simple', 'square'], ['Heuristic', d.heuristic, '--s-heur', 'circle']];
+  for (const [name, pts, color, shape] of series) {
+    const c = css(color);
+    g.strokeStyle = c; g.lineWidth = 2; g.lineJoin = 'round';
+    g.beginPath();
+    pts.forEach((p, i) => (i ? g.lineTo : g.moveTo).call(g, X(p.micros), Y(p.recall)));
+    g.stroke();
+    for (const p of pts) {
+      const x = X(p.micros), y = Y(p.recall), hot = bench.hover && bench.hover.p === p;
+      tracePath(g, shape, x, y, hot ? 6.5 : 4.5);
+      g.fillStyle = c; g.fill(); g.lineWidth = 2; g.strokeStyle = css('--surface'); g.stroke();
+      bench.marks.push({ x, y, p, name });
+    }
+    const last = pts[pts.length - 1];
+    g.fillStyle = css('--text'); g.font = '600 12px Inter, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText(name, X(last.micros) + 10, Y(last.recall));
+    g.font = '12px Inter, sans-serif';
+  }
+}
+redrawers.push(drawBench);
+
+$('#recallChart').addEventListener('mousemove', evt => {
+  const r = evt.currentTarget.getBoundingClientRect(), mx = evt.clientX - r.left, my = evt.clientY - r.top;
+  let best = null, bd = 18;
+  for (const m of bench.marks) { const dd = Math.hypot(m.x - mx, m.y - my); if (dd < bd) { bd = dd; best = m; } }
+  if ((best && best.p) !== (bench.hover && bench.hover.p)) { bench.hover = best; drawBench(); }
+  if (best) {
+    const p = best.p;
+    showTip(evt, [el('b', {}, `${best.name}, ef = ${p.ef}`), el('br'),
+      `Recall@10: ${fmtPct(p.recall)}`, el('br'), `Latency: ${fmtMicros(p.micros)}`, el('br'),
+      `Distances per query: ${Math.round(p.distances)}`]);
+  } else hideTip();
+});
+$('#recallChart').addEventListener('mouseleave', () => { hideTip(); if (bench.hover) { bench.hover = null; drawBench(); } });
+
+// ════════════════════════════════════════════════════════════════════
+//  Start
+// ════════════════════════════════════════════════════════════════════
+loadItems().catch(() => {
+  const { g, w, h } = prepareCanvas($('#plot'));
+  g.fillStyle = css('--text-3'); g.font = '13px Inter, sans-serif'; g.textAlign = 'center';
+  g.fillText('Cannot reach the Nearwise server.', w / 2, h / 2);
+});
+loadLayers();
+loadStatus();
+loadDocs();
+setInterval(loadStatus, 30000);
+</script>
+</body>
+</html>

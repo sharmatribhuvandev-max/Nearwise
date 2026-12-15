@@ -1,0 +1,16 @@
+index,param,recall,latency_us,qps,dist_per_query,n,dim,metric
+"Brute force (exact)",-,1,2636.74,379.256,20000,20000,128,euclidean
+"KD-Tree",-,1,6347.8,157.535,20000,20000,128,euclidean
+"HNSW simple",ef=10,0.676,105.992,9434.72,247.615,20000,128,euclidean
+"HNSW simple",ef=20,0.78,150.918,6626.09,327.415,20000,128,euclidean
+"HNSW simple",ef=40,0.839,208.262,4801.66,408.475,20000,128,euclidean
+"HNSW simple",ef=80,0.8655,294.667,3393.67,471.89,20000,128,euclidean
+"HNSW simple",ef=160,0.8815,363.247,2752.95,543.61,20000,128,euclidean
+"HNSW simple",ef=320,0.9055,516.648,1935.56,639.33,20000,128,euclidean
+"HNSW heuristic",ef=10,0.79,118.716,8423.46,251.945,20000,128,euclidean
+"HNSW heuristic",ef=20,0.921,152.761,6546.15,330.01,20000,128,euclidean
+"HNSW heuristic",ef=40,0.989,221.43,4516.09,415.055,20000,128,euclidean
+"HNSW heuristic",ef=80,0.9985,261.217,3828.23,479.59,20000,128,euclidean
+"HNSW heuristic",ef=160,1,340.884,2933.55,527.865,20000,128,euclidean
+"HNSW heuristic",ef=320,1,445.92,2242.55,586.235,20000,128,euclidean
+"HNSW heuristic after 10% delete",ef=40,0.977,177.547,5632.31,349.655,20000,128,euclidean

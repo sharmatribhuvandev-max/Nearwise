@@ -1,0 +1,17 @@
+index,param,recall,latency_us,qps,dist_per_query,n,dim,metric
+"Brute force (exact)",-,1,3464.94,288.606,20000,20000,128,cosine
+"KD-Tree (cosine, pruned)",-,0.1975,62.867,15906.6,115.89,20000,128,cosine
+"KD-Tree (cosine, exact)",-,1,8355.94,119.675,20000,20000,128,cosine
+"HNSW simple",ef=10,0.6895,117.407,8517.34,236.195,20000,128,cosine
+"HNSW simple",ef=20,0.773,159.541,6268,304.895,20000,128,cosine
+"HNSW simple",ef=40,0.82,220.997,4524.95,384.475,20000,128,cosine
+"HNSW simple",ef=80,0.8415,292.885,3414.32,451.705,20000,128,cosine
+"HNSW simple",ef=160,0.856,382.232,2616.21,503.7,20000,128,cosine
+"HNSW simple",ef=320,0.894,527.255,1896.62,573.8,20000,128,cosine
+"HNSW heuristic",ef=10,0.8075,122.877,8138.25,244.165,20000,128,cosine
+"HNSW heuristic",ef=20,0.9375,169.769,5890.36,322.325,20000,128,cosine
+"HNSW heuristic",ef=40,0.989,233.287,4286.57,409.105,20000,128,cosine
+"HNSW heuristic",ef=80,1,294.383,3396.94,480.39,20000,128,cosine
+"HNSW heuristic",ef=160,1,374.538,2669.95,538.61,20000,128,cosine
+"HNSW heuristic",ef=320,1,505.587,1977.9,619.54,20000,128,cosine
+"HNSW heuristic after 10% delete",ef=40,0.9755,193.799,5159.99,344.835,20000,128,cosine
